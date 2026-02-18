@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="ru" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Говорящий принт</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    
+    :root {
+      --bg-primary: #f0f9ff;
+      --bg-secondary: #e0f2fe;
+      --text-primary: #0c4a6e;
+      --accent-primary: #0284c7;
+      --accent-secondary: #0369a1;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+    
+    .main-wrapper {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #cffafe 100%);
+    }
+    
+    .font-heading {
+      font-family: 'Montserrat', sans-serif;
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes fadeInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(2, 132, 199, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(2, 132, 199, 0.6);
+      }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    .animate-fade-up {
+      animation: fadeInUp 0.8s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .animate-fade-left {
+      animation: fadeInLeft 0.8s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .animate-fade-right {
+      animation: fadeInRight 0.8s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    .delay-600 { animation-delay: 0.6s; }
+    .delay-700 { animation-delay: 0.7s; }
+    .delay-800 { animation-delay: 0.8s; }
+    
+    /* Glassmorphism cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(2, 132, 199, 0.2);
+      border-radius: 20px;
+    }
+    
+    .glass-card:hover {
+      border-color: rgba(2, 132, 199, 0.4);
+      transform: translateY(-5px);
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #0284c7, #0369a1, #0891b2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Button styles */
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #f0f9ff;
+      font-weight: 700;
+      padding: 16px 32px;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+    
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 40px rgba(2, 132, 199, 0.3);
+    }
+    
+    /* Section styles */
+    .section-title {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+      border-radius: 2px;
+    }
+    
+    /* Table styles */
+    .price-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    .price-table th {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #f0f9ff;
+      padding: 16px;
+      font-weight: 700;
+    }
+    
+    .price-table th:first-child {
+      border-radius: 12px 0 0 0;
+    }
+    
+    .price-table th:last-child {
+      border-radius: 0 12px 0 0;
+    }
+    
+    .price-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(2, 132, 199, 0.15);
+      background: rgba(255, 255, 255, 0.6);
+    }
+    
+    .price-table tr:last-child td:first-child {
+      border-radius: 0 0 0 12px;
+    }
+    
+    .price-table tr:last-child td:last-child {
+      border-radius: 0 0 12px 0;
+    }
+    
+    .price-table tr:hover td {
+      background: rgba(2, 132, 199, 0.08);
+    }
+    
+    /* Chart container */
+    .chart-container {
+      position: relative;
+    }
+    
+    .chart-svg {
+      transform: rotate(-90deg);
+    }
+    
+    .chart-segment {
+      fill: none;
+      stroke-width: 30;
+      stroke-linecap: round;
+    }
+    
+    /* Navigation dots */
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-dot:hover, .nav-dot.active {
+      background: #38bdf8;
+      transform: scale(1.3);
+    }
+    
+    /* Decorative elements */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    
+    /* Icon container */
+    .icon-container {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(3, 105, 161, 0.1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(2, 132, 199, 0.2);
+    }
+    
+    /* Timeline */
+    .timeline-line {
+      width: 4px;
+      background: linear-gradient(to bottom, #0284c7, #0369a1, #0891b2);
+      border-radius: 2px;
+    }
+    
+    .timeline-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 4px solid #f0f9ff;
+      position: relative;
+      z-index: 10;
+    }
+    
+    /* Scroll indicator */
+    .scroll-indicator {
+      width: 30px;
+      height: 50px;
+      border: 2px solid rgba(2, 132, 199, 0.5);
+      border-radius: 15px;
+      position: relative;
+    }
+    
+    .scroll-indicator::before {
+      content: '';
+      width: 6px;
+      height: 10px;
+      background: #0284c7;
+      border-radius: 3px;
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: scroll-bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes scroll-bounce {
+      0%, 100% { top: 8px; opacity: 1; }
+      50% { top: 20px; opacity: 0.5; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="main-wrapper">
+   <!-- Decorative blobs -->
+   <div class="blob w-96 h-96 bg-sky-500 top-20 -left-48 fixed"></div>
+   <div class="blob w-80 h-80 bg-cyan-400 top-1/2 -right-40 fixed"></div>
+   <div class="blob w-64 h-64 bg-blue-600 bottom-20 left-1/4 fixed"></div><!-- Hero Section -->
+   <section class="min-h-screen relative flex items-center justify-center px-4 py-20">
+    <div class="max-w-6xl mx-auto text-center relative z-10">
+     <!-- Logo Icon -->
+     <div class="animate-fade-up animate-float mb-8">
+      <svg width="120" height="120" viewbox="0 0 120 120" class="mx-auto">
+       <defs>
+        <lineargradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:#0284c7" />
+         <stop offset="100%" style="stop-color:#0369a1" />
+        </lineargradient>
+       </defs> <circle cx="60" cy="60" r="55" fill="none" stroke="url(#logoGrad)" stroke-width="3" /> <path d="M35 70 L45 50 L55 65 L65 45 L75 60 L85 40" fill="none" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /> <text x="60" y="90" text-anchor="middle" fill="url(#logoGrad)" font-family="Montserrat" font-weight="800" font-size="14">
+        PRINT
+       </text>
+      </svg>
+     </div>
+     <h1 id="main-title" class="font-heading text-5xl md:text-7xl font-extrabold mb-6 animate-fade-up delay-100"><span class="gradient-text">Говорящий принт</span></h1>
+     <p id="main-subtitle" class="text-xl md:text-2xl text-blue-700 mb-8 animate-fade-up delay-200 max-w-3xl mx-auto">Уникальные надписи, логотипы и принты для одежды, которые расскажут вашу историю</p>
+     <div class="flex flex-wrap justify-center gap-4 animate-fade-up delay-300">
+      <a id="cta-button" href="https://drive.google.com/drive/folders/1zOxXUSpI5z0tgEGHZjb3e-jQGvGeq9R3?usp=share_link" target="_blank" rel="noopener noreferrer" class="btn-primary animate-pulse-glow"> ✨ Примеры работ </a> <a href="#about" class="px-8 py-4 border-2 border-blue-600 text-blue-600 rounded-full font-bold hover:bg-blue-600 hover:text-white transition-all"> Узнать больше </a>
+     </div><!-- Scroll indicator -->
+     <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-fade-up delay-500">
+      <div class="scroll-indicator"></div>
+     </div>
+    </div>
+   </section><!-- About Section -->
+   <section id="about" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">О проекте</span></h2>
+     <div class="grid md:grid-cols-2 gap-8">
+      <div class="glass-card p-8 animate-fade-left delay-100">
+       <div class="icon-container mb-6">
+        <svg width="32" height="32" viewbox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2">
+         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-xl font-bold text-blue-600 mb-4">Цель проекта</h3>
+       <p class="text-blue-700 leading-relaxed">Развивать творческие навыки, критическое мышление и умение выражать личность через одежду. Создавать уникальные дизайны, которые отражают индивидуальность каждого человека.</p>
+      </div>
+      <div class="glass-card p-8 animate-fade-right delay-200">
+       <div class="icon-container mb-6">
+        <svg width="32" height="32" viewbox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2">
+         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-xl font-bold text-blue-600 mb-4">Задачи</h3>
+       <ul class="text-blue-700 space-y-2">
+        <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">→</span> Изучить современные тенденции в дизайне</li>
+        <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">→</span> Освоить графические инструменты (Canva, Photoshop, Figma)</li>
+        <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">→</span> Создавать индивидуальные дизайны</li>
+        <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">→</span> Развивать визуальное мышление</li>
+       </ul>
+      </div>
+     </div>
+    </div>
+   </section><!-- Stages Section -->
+   <section class="py-20 px-4 relative">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-16 animate-fade-up section-title"><span class="gradient-text">Этапы реализации</span></h2>
+     <div class="relative">
+      <!-- Timeline line for desktop -->
+      <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-sky-400 via-cyan-400 to-blue-500 -translate-x-1/2 rounded-full"></div><!-- Stage 1 -->
+      <div class="relative flex flex-col md:flex-row items-center mb-16 animate-fade-up delay-100">
+       <div class="md:w-1/2 md:pr-12 md:text-right mb-8 md:mb-0">
+        <div class="glass-card p-6 inline-block">
+         <div class="flex items-center gap-3 mb-4 md:flex-row-reverse">
+          <div class="icon-container flex-shrink-0">
+           <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /> <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+           </svg>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-sky-300">Подготовительный этап</h3>
+         </div>
+         <ul class="text-sky-100 space-y-2 text-left md:text-right">
+          <li>📚 Изучение истории надписей на одежде</li>
+          <li>🔍 Анализ модных трендов</li>
+          <li>💡 Определение концепции проекта</li>
+         </ul>
+        </div>
+       </div>
+       <div class="hidden md:flex absolute left-1/2 -translate-x-1/2 z-10">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center text-slate-900 font-bold text-lg shadow-lg shadow-sky-500/50">
+         1
+        </div>
+       </div>
+       <div class="md:w-1/2 md:pl-12"></div>
+      </div><!-- Stage 2 -->
+      <div class="relative flex flex-col md:flex-row items-center mb-16 animate-fade-up delay-200">
+       <div class="md:w-1/2 md:pr-12"></div>
+       <div class="hidden md:flex absolute left-1/2 -translate-x-1/2 z-10">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-slate-900 font-bold text-lg shadow-lg shadow-cyan-500/50">
+         2
+        </div>
+       </div>
+       <div class="md:w-1/2 md:pl-12">
+        <div class="glass-card p-6">
+         <div class="flex items-center gap-3 mb-4">
+          <div class="icon-container flex-shrink-0">
+           <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.35-4.35" />
+           </svg>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-sky-300">Этап исследования</h3>
+         </div>
+         <ul class="text-sky-100 space-y-2">
+          <li>📊 Сбор примеров надписей среди сверстников</li>
+          <li>🌐 Перевод и анализ английских надписей</li>
+          <li>🎯 Выводы о влиянии на восприятие личности</li>
+         </ul>
+        </div>
+       </div>
+      </div><!-- Stage 3 -->
+      <div class="relative flex flex-col md:flex-row items-center animate-fade-up delay-300">
+       <div class="md:w-1/2 md:pr-12 md:text-right">
+        <div class="glass-card p-6 inline-block">
+         <div class="flex items-center gap-3 mb-4 md:flex-row-reverse">
+          <div class="icon-container flex-shrink-0">
+           <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <path d="M12 19l7-7 3 3-7 7-3-3z" /> <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" /> <path d="M2 2l7.586 7.586" /> <circle cx="11" cy="11" r="2" />
+           </svg>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-sky-300">Этап разработки</h3>
+         </div>
+         <ul class="text-sky-100 space-y-2 text-left md:text-right">
+          <li>✏️ Генерация идей для надписей и принтов</li>
+          <li>🎨 Создание макетов и эскизов</li>
+          <li>🔤 Подбор шрифтов, цветов и стиля</li>
+         </ul>
+        </div>
+       </div>
+       <div class="hidden md:flex absolute left-1/2 -translate-x-1/2 z-10">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-slate-900 font-bold text-lg shadow-lg shadow-blue-500/50">
+         3
+        </div>
+       </div>
+       <div class="md:w-1/2 md:pl-12"></div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Survey Section -->
+   <section class="py-20 px-4 bg-slate-900/50">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-6 animate-fade-up section-title"><span class="gradient-text">��езультаты опроса</span></h2>
+     <p class="text-sky-200 mb-12 animate-fade-up delay-100 max-w-2xl">Мы провели исследование среди учащихся, чтобы понять их отношение к надписям на одежде</p>
+     <div class="grid md:grid-cols-3 gap-8 mb-12">
+      <!-- Chart 1 -->
+      <div class="glass-card p-6 text-center animate-fade-up delay-200">
+       <h4 class="font-heading text-lg font-bold text-sky-300 mb-4">Носят одежду с надписями</h4>
+       <div class="relative w-40 h-40 mx-auto mb-4">
+        <svg viewbox="0 0 100 100" class="w-full h-full">
+         <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="12" /> <circle cx="50" cy="50" r="40" fill="none" stroke="url(#chartGrad1)" stroke-width="12" stroke-dasharray="226.2" stroke-dashoffset="34" stroke-linecap="round" transform="rotate(-90 50 50)" class="transition-all duration-1000" /> <defs>
+          <lineargradient id="chartGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+           <stop offset="0%" style="stop-color:#38bdf8" />
+           <stop offset="100%" style="stop-color:#0ea5e9" />
+          </lineargradient>
+         </defs>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center">
+         <span class="text-3xl font-bold gradient-text">85%</span>
+        </div>
+       </div>
+       <p class="text-sky-100 text-sm">учащихся регулярно носят одежду с надписями</p>
+      </div><!-- Chart 2 -->
+      <div class="glass-card p-6 text-center animate-fade-up delay-300">
+       <h4 class="font-heading text-lg font-bold text-sky-300 mb-4">Понимают значение</h4>
+       <div class="relative w-40 h-40 mx-auto mb-4">
+        <svg viewbox="0 0 100 100" class="w-full h-full">
+         <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="12" /> <circle cx="50" cy="50" r="40" fill="none" stroke="url(#chartGrad2)" stroke-width="12" stroke-dasharray="226.2" stroke-dashoffset="136" stroke-linecap="round" transform="rotate(-90 50 50)" class="transition-all duration-1000" /> <defs>
+          <lineargradient id="chartGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+           <stop offset="0%" style="stop-color:#06b6d4" />
+           <stop offset="100%" style="stop-color:#0891b2" />
+          </lineargradient>
+         </defs>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center">
+         <span class="text-3xl font-bold gradient-text">40%</span>
+        </div>
+       </div>
+       <p class="text-sky-100 text-sm">знают точный перевод своих надписей</p>
+      </div><!-- Chart 3 -->
+      <div class="glass-card p-6 text-center animate-fade-up delay-400">
+       <h4 class="font-heading text-lg font-bold text-sky-300 mb-4">Хотят уникальный дизайн</h4>
+       <div class="relative w-40 h-40 mx-auto mb-4">
+        <svg viewbox="0 0 100 100" class="w-full h-full">
+         <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="12" /> <circle cx="50" cy="50" r="40" fill="none" stroke="url(#chartGrad3)" stroke-width="12" stroke-dasharray="226.2" stroke-dashoffset="45" stroke-linecap="round" transform="rotate(-90 50 50)" class="transition-all duration-1000" /> <defs>
+          <lineargradient id="chartGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+           <stop offset="0%" style="stop-color:#22d3ee" />
+           <stop offset="100%" style="stop-color:#38bdf8" />
+          </lineargradient>
+         </defs>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center">
+         <span class="text-3xl font-bold gradient-text">80%</span>
+        </div>
+       </div>
+       <p class="text-sky-100 text-sm">заинтересо��аны в персональном дизайне</p>
+      </div>
+     </div><!-- Interest Flow -->
+     <div class="glass-card p-8 animate-fade-up delay-500">
+      <h4 class="font-heading text-xl font-bold text-sky-300 mb-6 text-center">Путь к индивидуальному дизайну</h4>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+       <div class="flex flex-col items-center text-center p-4">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center mb-3 shadow-lg">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+         </svg>
+        </div><span class="text-sky-100 text-sm">Осознание</span>
+       </div>
+       <svg width="40" height="24" viewbox="0 0 40 24" class="text-sky-400 hidden md:block flex-shrink-0">
+        <path d="M0 12h35M30 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <svg width="24" height="40" viewbox="0 0 24 40" class="text-sky-400 md:hidden flex-shrink-0">
+        <path d="M12 0v35M6 30l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <div class="flex flex-col items-center text-center p-4">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center mb-3 shadow-lg">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+         </svg>
+        </div><span class="text-sky-100 text-sm">Идея</span>
+       </div>
+       <svg width="40" height="24" viewbox="0 0 40 24" class="text-sky-400 hidden md:block flex-shrink-0">
+        <path d="M0 12h35M30 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <svg width="24" height="40" viewbox="0 0 24 40" class="text-sky-400 md:hidden flex-shrink-0">
+        <path d="M12 0v35M6 30l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <div class="flex flex-col items-center text-center p-4">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mb-3 shadow-lg">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z" /> <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+         </svg>
+        </div><span class="text-sky-100 text-sm">Дизайн</span>
+       </div>
+       <svg width="40" height="24" viewbox="0 0 40 24" class="text-sky-400 hidden md:block flex-shrink-0">
+        <path d="M0 12h35M30 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <svg width="24" height="40" viewbox="0 0 24 40" class="text-sky-400 md:hidden flex-shrink-0">
+        <path d="M12 0v35M6 30l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+       </svg>
+       <div class="flex flex-col items-center text-center p-4">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mb-3 shadow-lg">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+         </svg>
+        </div><span class="text-sky-100 text-sm">Уникальность</span>
+       </div>
+      </div>
+     </div><!-- Key Insights -->
+     <div class="mt-12 grid md:grid-cols-3 gap-6">
+      <div class="glass-card p-6 animate-fade-up delay-600 border-l-4 border-sky-400">
+       <p class="text-sky-100"><span class="text-sky-300 font-bold">Факт:</span> Большинство учащихся носит одежду с английскими надписями, не всегда зная их значение</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-700 border-l-4 border-cyan-400">
+       <p class="text-sky-100"><span class="text-sky-300 font-bold">Вывод:</span> Надписи выражают личные качества, настроение, интересы или социальную позицию</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-800 border-l-4 border-blue-400">
+       <p class="text-sky-100"><span class="text-sky-300 font-bold">Решение:</span> Создание собственных дизайнов развивает креативность и осознанность</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Products Section -->
+   <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">Продукт проекта</span></h2>
+     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="glass-card p-6 animate-fade-up delay-100 hover:scale-105 transition-transform">
+       <div class="text-5xl mb-4">
+        👕
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Футболки</h3>
+       <p class="text-sky-100 text-sm">Уникальные принты и надписи для повседневной носки</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-200 hover:scale-105 transition-transform">
+       <div class="text-5xl mb-4">
+        🧥
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Худи</h3>
+       <p class="text-sky-100 text-sm">Стильные дизайны для комфорта и самовыражения</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-300 hover:scale-105 transition-transform">
+       <div class="text-5xl mb-4">
+        🎨
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Логотипы</h3>
+       <p class="text-sky-100 text-sm">Для бренда или школьных мероприятий</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-400 hover:scale-105 transition-transform">
+       <div class="text-5xl mb-4">
+        📐
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Макеты</h3>
+       <p class="text-sky-100 text-sm">Продуманные цвета и шрифты</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Pricing Section -->
+   <section class="py-20 px-4 bg-slate-900/50">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">Финансовый план</span></h2>
+     <div class="grid lg:grid-cols-2 gap-8">
+      <!-- Price Table -->
+      <div class="animate-fade-left delay-100">
+       <h3 class="font-heading text-xl font-bold text-sky-300 mb-6">💰 Прайс-лист услуг</h3>
+       <div class="overflow-x-auto rounded-xl">
+        <table class="price-table">
+         <thead>
+          <tr>
+           <th class="text-left">Услуга</th>
+           <th class="text-right">Цена</th>
+           <th class="text-right">Время</th>
+          </tr>
+         </thead>
+         <tbody>
+          <tr>
+           <td>✏️ Простая надпись</td>
+           <td class="text-right font-bold text-sky-300">1 200 тг</td>
+           <td class="text-right text-sky-400">0,5–1 ч</td>
+          </tr>
+          <tr>
+           <td>🎯 Сложная надпись</td>
+           <td class="text-right font-bold text-sky-300">2 500 тг</td>
+           <td class="text-right text-sky-400">1–2 ч</td>
+          </tr>
+          <tr>
+           <td>🏷️ Логотип</td>
+           <td class="text-right font-bold text-sky-300">3 500 тг</td>
+           <td class="text-right text-sky-400">2–3 ч</td>
+          </tr>
+          <tr>
+           <td>🎨 Комплексный принт</td>
+           <td class="text-right font-bold text-sky-300">5 000 тг</td>
+           <td class="text-right text-sky-400">3–5 ч</td>
+          </tr>
+          <tr>
+           <td>📦 Пакет макетов</td>
+           <td class="text-right font-bold text-sky-300">10 000 тг</td>
+           <td class="text-right text-sky-400">3–5 дизайнов</td>
+          </tr>
+          <tr>
+           <td>🔧 Редактирование</td>
+           <td class="text-right font-bold text-sky-300">500–800 тг</td>
+           <td class="text-right text-sky-400">0,5–1 ч</td>
+          </tr>
+          <tr>
+           <td>💬 Консультация</td>
+           <td class="text-right font-bold text-sky-300">500 тг</td>
+           <td class="text-right text-sky-400">0,5–1 ч</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div><!-- Income Example -->
+      <div class="animate-fade-right delay-200">
+       <h3 class="font-heading text-xl font-bold text-sky-300 mb-6">��� Пример дохода</h3>
+       <div class="glass-card p-6">
+        <div class="space-y-4">
+         <div class="flex justify-between items-center pb-3 border-b border-sky-800">
+          <span class="text-sky-100">10 простых надписей × 1 200</span> <span class="font-bold text-sky-300">12 000 тг</span>
+         </div>
+         <div class="flex justify-between items-center pb-3 border-b border-sky-800">
+          <span class="text-sky-100">5 логотипов × 3 500</span> <span class="font-bold text-sky-300">17 500 тг</span>
+         </div>
+         <div class="flex justify-between items-center pb-3 border-b border-sky-800">
+          <span class="text-sky-100">3 сложных принта × 5 000</span> <span class="font-bold text-sky-300">15 000 тг</span>
+         </div>
+         <div class="flex justify-between items-center pb-3 border-b border-sky-800">
+          <span class="text-sky-100">2 пакета макетов × 10 000</span> <span class="font-bold text-sky-300">20 000 тг</span>
+         </div>
+         <div class="flex justify-between items-center pb-3 border-b border-sky-800">
+          <span class="text-sky-100">5 корректировок × 700</span> <span class="font-bold text-sky-300">3 500 тг</span>
+         </div>
+         <div class="flex justify-between items-center pt-2">
+          <span class="text-xl font-bold text-sky-200">ИТОГО:</span> <span class="text-2xl font-bold gradient-text">68 000 тг</span>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Promotion Section -->
+   <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">Методы продвижения</span></h2>
+     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="glass-card p-6 text-center animate-fade-up delay-100 group">
+       <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg width="40" height="40" viewbox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+         <rect x="2" y="2" width="20" height="20" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Instagram</h3>
+       <p class="text-sky-100 text-sm">Визуальный контент и истории</p>
+      </div>
+      <div class="glass-card p-6 text-center animate-fade-up delay-200 group">
+       <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg width="40" height="40" viewbox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+         <path d="M9 12a4 4 0 1 0 6 3.5" /> <path d="M11 6l4 6h4" /> <path d="M5 17h5" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">TikTok</h3>
+       <p class="text-sky-100 text-sm">Короткие видео о процессе</p>
+      </div>
+      <div class="glass-card p-6 text-center animate-fade-up delay-300 group">
+       <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg width="40" height="40" viewbox="0 0 24 24" fill="white">
+         <path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.862-.525-2.049-1.714-1.033-1.01-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.597v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4 8.57 4 8.147c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.847 2.455 2.27 4.607 2.862 4.607.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.372 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.254-1.406 2.15-3.574 2.15-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.049.17.49-.085.744-.576.744z" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">VK</h3>
+       <p class="text-sky-100 text-sm">Сообщество и пу��ликации</p>
+      </div>
+      <div class="glass-card p-6 text-center animate-fade-up delay-400 group">
+       <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+        <svg width="40" height="40" viewbox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M23 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+       </div>
+       <h3 class="font-heading text-lg font-bold text-sky-300 mb-2">Школьные мероприятия</h3>
+       <p class="text-sky-100 text-sm">Презентации и выставки</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Risks Section -->
+   <section class="py-20 px-4 bg-slate-900/50">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">Риски и минимизация</span></h2>
+     <div class="grid md:grid-cols-3 gap-6">
+      <div class="glass-card p-6 animate-fade-up delay-100">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+         <span class="text-2xl">⚠️</span>
+        </div>
+        <h3 class="font-heading text-lg font-bold text-red-400">Слабый спрос</h3>
+       </div>
+       <div class="flex items-center gap-2 text-sky-300 mb-2">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg><span class="font-bold">Решение:</span>
+       </div>
+       <p class="text-sky-100 text-sm">Тестовые продажи и активные публикации макетов в соцсетях</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-200">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center">
+         <span class="text-2xl">⚔️</span>
+        </div>
+        <h3 class="font-heading text-lg font-bold text-yellow-400">Конкуренция</h3>
+       </div>
+       <div class="flex items-center gap-2 text-sky-300 mb-2">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg><span class="font-bold">Решение:</span>
+       </div>
+       <p class="text-sky-100 text-sm">Уникальные идеи и индивидуальный подход к каждому клиенту</p>
+      </div>
+      <div class="glass-card p-6 animate-fade-up delay-300">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center">
+         <span class="text-2xl">❓</span>
+        </div>
+        <h3 class="font-heading text-lg font-bold text-orange-400">Недопонимание</h3>
+       </div>
+       <div class="flex items-center gap-2 text-sky-300 mb-2">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg><span class="font-bold">Решение:</span>
+       </div>
+       <p class="text-sky-100 text-sm">Краткое описание и перевод надписей для каждого дизайна</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Results Section -->
+   <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 animate-fade-up section-title"><span class="gradient-text">Ожидаемые результаты</span></h2>
+     <div class="grid md:grid-cols-2 gap-8">
+      <div class="glass-card p-8 animate-fade-left delay-100">
+       <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center flex-shrink-0">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /> <polyline points="22 4 12 14.01 9 11.01" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-heading text-xl font-bold text-sky-300 mb-2">Коллекция дизайнов</h3>
+         <p class="text-sky-100">Уникальные логотипы, принты и надписи для различных типов одежды</p>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card p-8 animate-fade-right delay-200">
+       <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center flex-shrink-0">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-heading text-xl font-bold text-sky-300 mb-2">Развитие навыков</h3>
+         <p class="text-sky-100">��рафический дизайн, творческое и визуальное мышление</p>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card p-8 animate-fade-left delay-300">
+       <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center flex-shrink-0">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <circle cx="12" cy="12" r="10" /> <line x1="2" y1="12" x2="22" y2="12" /> <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-heading text-xl font-bold text-sky-300 mb-2">Онлайн-продажи</h3>
+         <p class="text-sky-100">Возможность продажи макетов через Etsy, Canva Marketplace</p>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card p-8 animate-fade-right delay-400">
+       <div class="flex items-start gap-4">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+         <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0a1628" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-heading text-xl font-bold text-sky-300 mb-2">Персональный бренд</h3>
+         <p class="text-sky-100">Формирование индивидуального стиля и узнаваемого бренда</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="py-12 px-4 border-t border-sky-800/50">
+    <div class="max-w-6xl mx-auto">
+     <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-3">
+       <svg width="40" height="40" viewbox="0 0 120 120">
+        <defs>
+         <lineargradient id="footerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#38bdf8" />
+          <stop offset="100%" style="stop-color:#0ea5e9" />
+         </lineargradient>
+        </defs> <circle cx="60" cy="60" r="55" fill="none" stroke="url(#footerGrad)" stroke-width="3" /> <path d="M35 70 L45 50 L55 65 L65 45 L75 60 L85 40" fill="none" stroke="url(#footerGrad)" stroke-width="4" stroke-linecap="round" />
+       </svg><span class="font-heading text-xl font-bold gradient-text">Говорящий принт</span>
+      </div><a href="https://drive.google.com/drive/folders/1zOxXUSpI5z0tgEGHZjb3e-jQGvGeq9R3?usp=share_link" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm"> ✨ Смотреть примеры работ </a>
+      <p class="text-sky-400 text-sm">© 2026 Говорящий принт</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: 'Говорящий принт',
+      main_subtitle: 'Уникальные надписи, логотипы и принты для одежды, которые расскажут вашу историю',
+      cta_button: '✨ Примеры работ',
+      background_color: '#0a1628',
+      surface_color: '#0f2847',
+      text_color: '#e8f4fc',
+      accent_primary: '#38bdf8',
+      accent_secondary: '#0ea5e9'
+    };
+    
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update main title
+          const titleEl = document.getElementById('main-title');
+          if (titleEl) {
+            titleEl.innerHTML = `<span class="gradient-text">${config.main_title || defaultConfig.main_title}</span>`;
+          }
+          
+          // Update subtitle
+          const subtitleEl = document.getElementById('main-subtitle');
+          if (subtitleEl) {
+            subtitleEl.textContent = config.main_subtitle || defaultConfig.main_subtitle;
+          }
+          
+          // Update CTA button
+          const ctaEl = document.getElementById('cta-button');
+          if (ctaEl) {
+            ctaEl.textContent = config.cta_button || defaultConfig.cta_button;
+          }
+          
+          // Update colors
+          document.documentElement.style.setProperty('--bg-primary', config.background_color || defaultConfig.background_color);
+          document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+          document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+          document.documentElement.style.setProperty('--accent-primary', config.accent_primary || defaultConfig.accent_primary);
+          document.documentElement.style.setProperty('--accent-secondary', config.accent_secondary || defaultConfig.accent_secondary);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => window.elementSdk.setConfig({ background_color: value })
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => window.elementSdk.setConfig({ surface_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.accent_primary || defaultConfig.accent_primary,
+              set: (value) => window.elementSdk.setConfig({ accent_primary: value })
+            },
+            {
+              get: () => config.accent_secondary || defaultConfig.accent_secondary,
+              set: (value) => window.elementSdk.setConfig({ accent_secondary: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['main_subtitle', config.main_subtitle || defaultConfig.main_subtitle],
+          ['cta_button', config.cta_button || defaultConfig.cta_button]
+        ])
+      });
+    }
+    
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+        }
+      });
+    }, observerOptions);
+    
+    document.querySelectorAll('.animate-fade-up, .animate-fade-left, .animate-fade-right').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+    
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cfd1a0fb5e8ecf3',t:'MTc3MTQxMzI3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
